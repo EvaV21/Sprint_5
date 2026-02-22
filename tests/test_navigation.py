@@ -1,50 +1,57 @@
-import pytest
 from selenium.webdriver.support import expected_conditions as EC
-from selenium.webdriver.common.by import By
-
 from locators import Locators
 from config import BASE_URL
 
-OVERLAY = (By.CSS_SELECTOR, "div.Modal_modal_overlay__x2ZCr")
+
+class TestNavigation:
+
+    def test_go_to_personal_account(self, authorized_user, wait):
+        driver = authorized_user
+
+        wait.until(
+            EC.invisibility_of_element_located(Locators.MODAL_OVERLAY)
+        )
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
+
+        wait.until(EC.url_contains("/account"))
+
+        assert "/account" in driver.current_url
 
 
-def login(driver, wait, test_email, test_password):
-    email_input = wait.until(
-        EC.visibility_of_element_located(Locators.LOGIN_EMAIL_INPUT)
-    )
-    email_input.clear()
-    email_input.send_keys(test_email)
+    def test_go_to_constructor_via_button(self, authorized_user, wait):
+        driver = authorized_user
 
-    password_input = wait.until(
-        EC.visibility_of_element_located(Locators.LOGIN_PASSWORD_INPUT)
-    )
-    password_input.clear()
-    password_input.send_keys(test_password)
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
 
-    login_btn = wait.until(
-        EC.element_to_be_clickable(Locators.LOGIN_BUTTON)
-    )
-    login_btn.click()
+        wait.until(EC.url_contains("/account"))
 
-    wait.until(EC.url_to_be(BASE_URL))
+        wait.until(
+            EC.element_to_be_clickable(Locators.CONSTRUCTOR_BUTTON)
+        ).click()
+
+        wait.until(EC.url_to_be(BASE_URL))
+
+        assert driver.current_url == BASE_URL
 
 
-def test_go_to_personal_account(driver, wait, test_email, test_password):
-    driver.get(BASE_URL)
+    def test_go_to_constructor_via_logo(self, authorized_user, wait):
+        driver = authorized_user
 
-    wait.until(
-        EC.element_to_be_clickable(Locators.LOGIN_BUTTON_MAIN)
-    ).click()
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
 
-    login(driver, wait, test_email, test_password)
+        wait.until(EC.url_contains("/account"))
 
-    wait.until(EC.invisibility_of_element_located(OVERLAY))
+        wait.until(
+            EC.element_to_be_clickable(Locators.LOGO)
+        ).click()
 
-    account_btn = wait.until(
-        EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
-    )
-    driver.execute_script("arguments[0].click();", account_btn)
+        wait.until(EC.url_to_be(BASE_URL))
 
-    wait.until(EC.url_contains("/account"))
-
-    assert "/account" in driver.current_url
+        assert driver.current_url == BASE_URL

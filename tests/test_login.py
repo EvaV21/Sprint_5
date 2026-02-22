@@ -1,38 +1,80 @@
-import pytest
 from selenium.webdriver.support import expected_conditions as EC
 from selenium.webdriver.common.by import By
 from locators import Locators
+from config import BASE_URL
+from data import TEST_EMAIL, TEST_PASSWORD
 
-TEST_EMAIL = "EvaWunder@yandex.ru"
-TEST_PASSWORD = "parol123"
 
-def login(driver, wait, email, password):
-    
-    email_input = wait.until(EC.visibility_of_element_located(Locators.LOGIN_EMAIL_INPUT))
-    email_input.clear()
-    email_input.send_keys(email)
+class TestLogin:
 
-    password_input = wait.until(EC.visibility_of_element_located(Locators.LOGIN_PASSWORD_INPUT))
-    password_input.clear()
-    password_input.send_keys(password)
+    def login(self, driver, wait):
+        wait.until(
+            EC.visibility_of_element_located(Locators.LOGIN_EMAIL_INPUT)
+        ).send_keys(TEST_EMAIL)
 
-    login_btn = wait.until(EC.element_to_be_clickable(Locators.LOGIN_BUTTON))
-    login_btn.click()
+        wait.until(
+            EC.visibility_of_element_located(Locators.LOGIN_PASSWORD_INPUT)
+        ).send_keys(TEST_PASSWORD)
 
-@pytest.mark.parametrize("driver_name", ["chrome", "firefox"])
-def test_login_spa(driver, wait, driver_name):
-    driver.get("https://stellarburgers.education-services.ru/")
+        wait.until(
+            EC.element_to_be_clickable(Locators.LOGIN_BUTTON)
+        ).click()
 
-    
-    main_login_btn = wait.until(EC.element_to_be_clickable(Locators.LOGIN_BUTTON_MAIN))
-    main_login_btn.click()
-
-    login(driver, wait, TEST_EMAIL, TEST_PASSWORD)
-
-    order_button = wait.until(
-        EC.text_to_be_present_in_element(
-            (By.CSS_SELECTOR, "button.button_button__33qZ0.button_button_type_primary__1O7Bx.button_button_size_large__G21Vg"),
-            "Оформить заказ"
+        wait.until(
+            EC.text_to_be_present_in_element(
+                (By.XPATH, "//button[contains(text(),'Оформить заказ')]"),
+                "Оформить заказ"
+            )
         )
-    )
-    assert order_button, "Пользователь не авторизован после логина: кнопка не изменилась"
+
+    def test_login_from_main_button(self, driver, wait):
+        driver.get(BASE_URL)
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.LOGIN_BUTTON_MAIN)
+        ).click()
+
+        self.login(driver, wait)
+
+    def test_login_from_personal_account(self, driver, wait):
+        driver.get(BASE_URL)
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
+
+        self.login(driver, wait)
+
+    def test_login_from_forgot_password(self, driver, wait):
+        driver.get(BASE_URL)
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.FORGOT_PASSWORD_LINK)
+        ).click()
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.LOGIN_LINK_IN_FORGOT)
+        ).click()
+
+        self.login(driver, wait)
+
+    def test_login_from_registration_form(self, driver, wait):
+        driver.get(BASE_URL)
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.PERSONAL_ACCOUNT_BUTTON)
+        ).click()
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.REGISTER_LINK)
+        ).click()
+
+        wait.until(
+            EC.element_to_be_clickable(Locators.LOGIN_LINK_IN_REGISTER)
+        ).click()
+
+        self.login(driver, wait)
